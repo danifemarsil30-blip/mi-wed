@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Arsenal de Apps</title>
+<style>
+  :root {
+    --bg-page: #f3f4f6;
+    --bg-widget: #ffffff;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-secondary: #4b5563;
+    --text-muted: #9ca3af;
+    --border: #e5e7eb;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --c-system: #2563eb;
+    --c-system-light: #eff6ff;
+    --c-learn: #7c3aed;
+    --c-learn-light: #f5f3ff;
+    --c-life: #059669;
+    --c-life-light: #ecfdf5;
+    --c-control: #d97706;
+    --c-control-light: #fffbeb;
+    --c-growth: #db2777;
+    --c-growth-light: #fdf2f8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100vh;
+    background: var(--bg-page);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, 'Noto Sans', sans-serif;
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: var(--radius);
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: visible;
+  }
+
+  .widget::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--c-system), var(--c-learn), var(--c-life), var(--c-control), var(--c-growth));
+    opacity: 0.8;
+  }
+
+  .header {
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .widget-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: -0.3px;
+  }
+  .widget-title span {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .button-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .search-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    background: #f9fafb;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-main);
+    font-family: inherit;
+    transition: var(--transition);
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--c-system);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  .btn-icon {
+    padding: 9px 14px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .btn-icon:hover { background: #2563eb; transform: translateY(-1px); }
+  .btn-icon:active { transform: translateY(0); }
+
+  .clear-btn {
+    padding: 9px 14px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .clear-btn:hover { background: #dc2626; transform: translateY(-1px); }
+  .clear-btn:active { transform: translateY(0); }
+
+  .info-line {
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .info-line .hint {
+    font-style: italic;
+    opacity: 0.75;
+    font-size: 10.5px;
+  }
+
+  .tools-container {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-right: 4px;
+    align-content: start;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    padding: 14px 4px 6px;
+    border-bottom: 1.5px solid var(--border);
+    margin-bottom: 4px;
+    position: sticky;
+    top: 0;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(6px);
+    z-index: 5;
+  }
+  .section-header:first-of-type { padding-top: 4px; }
+
+  .section-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-system { background: var(--c-system); box-shadow: 0 0 0 2px var(--c-system-light); }
+  .dot-learn { background: var(--c-learn); box-shadow: 0 0 0 2px var(--c-learn-light); }
+  .dot-life { background: var(--c-life); box-shadow: 0 0 0 2px var(--c-life-light); }
+  .dot-control { background: var(--c-control); box-shadow: 0 0 0 2px var(--c-control-light); }
+  .dot-growth { background: var(--c-growth); box-shadow: 0 0 0 2px var(--c-growth-light); }
+
+  .tool-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: var(--radius-sm);
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tool-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: var(--transition);
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+  .tool-card:hover {
+    border-color: #d1d5db;
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .tool-card.hidden { display: none; }
+  .tool-card.expanded {
+    grid-column: 1 / -1;
+    border-color: #d1d5db;
+    box-shadow: var(--shadow-lg);
+    background: #fff;
+    transform: translateY(-1px);
+  }
+
+  .tool-card[data-cat="Sistema"]::before,
+  .tool-card.expanded[data-cat="Sistema"]::before { background: var(--c-system); }
+  .tool-card[data-cat="Aprender"]::before,
+  .tool-card.expanded[data-cat="Aprender"]::before { background: var(--c-learn); }
+  .tool-card[data-cat="Vida"]::before,
+  .tool-card.expanded[data-cat="Vida"]::before { background: var(--c-life); }
+  .tool-card[data-cat="Control"]::before,
+  .tool-card.expanded[data-cat="Control"]::before { background: var(--c-control); }
+  .tool-card[data-cat="Crecimiento"]::before,
+  .tool-card.expanded[data-cat="Crecimiento"]::before { background: var(--c-growth); }
+
+  .tool-emoji {
+    font-size: 22px;
+    line-height: 1;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .tool-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1f2937 !important;
+    line-height: 1.3;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tool-title * { color: #1f2937 !important; }
+  .tool-category {
+    font-size: 9.5px;
+    font-weight: 700;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: block;
+  }
+  .cat-system { color: #2563eb !important; }
+  .cat-learn { color: #7c3aed !important; }
+  .cat-life { color: #059669 !important; }
+  .cat-control { color: #d97706 !important; }
+  .cat-growth { color: #db2777 !important; }
+
+  .tool-details {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.25s ease, padding 0.25s ease;
+    padding-top: 0;
+    border-top: 0px solid transparent;
+    margin-top: 0;
+  }
+  .tool-card.expanded .tool-details {
+    max-height: 900px;
+    opacity: 1;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+  }
+
+  .detail-section {
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  .detail-section:last-child { margin-bottom: 0; }
+  .detail-title {
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 5px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .detail-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+  .detail-text { color: var(--text-secondary); line-height: 1.6; }
+  .steps {
+    padding-left: 0;
+    list-style: none;
+    margin: 0;
+  }
+  .step {
+    margin: 4px 0;
+    position: relative;
+    padding-left: 16px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .step::before {
+    content: "→";
+    color: #10b981;
+    font-weight: 700;
+    position: absolute;
+    left: 0;
+    font-size: 11px;
+  }
+  .tips {
+    background: #f0fdf4;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 6px;
+    border-left: 3px solid #10b981;
+    font-size: 11.5px;
+    color: #166534;
+    line-height: 1.55;
+  }
+
+  .tool-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--c-system);
+    color: white;
+  }
+  .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+  .btn-delete {
+    background: #ef4444;
+    color: white;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .btn-delete:hover { background: #dc2626; }
+
+  .badges {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 9.5px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1;
+  }
+  .badge-free { background: #dcfce7; color: #166534; }
+  .badge-premium { background: #ffedd5; color: #9a3412; }
+  .badge-new { background: #dbeafe; color: #1e40af; animation: pulse 2s infinite; }
+  .badge-hot { background: #fce7f3; color: #9d174d; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    grid-column: 1 / -1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .no-results.show { display: flex; }
+  .no-results-emoji { font-size: 32px; opacity: 0.6; }
+
+  .highlight {
+    background: #fef08a;
+    border-radius: 2px;
+    padding: 0 1px;
+    font-weight: 700;
+    color: #854d0e;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease-in-out;
+  }
+  .modal.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .modal-content {
+    background-color: #fefefe;
+    padding: 24px;
+    border: 1px solid #888;
+    border-radius: 12px;
+    width: 95%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease-in-out;
+  }
+  @keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .modal-header h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .close-modal {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-modal:hover { color: var(--text-main); }
+  .form-group {
+    margin-bottom: 12px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-main);
+    transition: var(--transition);
+  }
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--c-system);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  .form-group textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+  .form-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-submit {
+    flex: 1;
+    padding: 10px;
+    background: var(--c-system);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 13px;
+  }
+  .btn-submit:hover { background: #1d4ed8; }
+  .btn-cancel {
+    flex: 1;
+    padding: 10px;
+    background: #e5e7eb;
+    color: var(--text-main);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 13px;
+  }
+  .btn-cancel:hover { background: #d1d5db; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+  @media (max-width: 520px) {
+    .widget { max-width: 100%; border-radius: 0; border: none; }
+    html, body { padding: 0; }
+    .tools-container { gap: 8px; }
+    .tool-card { padding: 11px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="header">
+    <div class="title-row">
+      <div class="widget-title">Mi Arsenal <span>de Apps — Gratis y Top</span></div>
+    </div>
+    <div class="button-row">
+      <button class="btn-icon" onclick="openAddModal()" title="Agregar nueva app">➕ Agregar</button>
+      <button class="btn-icon" onclick="toggleEditMode()" id="editBtn" style="background: #8b5cf6;" title="Modo edición">✏️ Editar</button>
+    </div>
+    <div class="search-box">
+      <input class="search-input" id="searchInput" type="text" placeholder="Busca apps, herramientas..." onkeyup="filterTools()" />
+      <button class="clear-btn" onclick="clearSearch()">✕ Limpiar</button>
+    </div>
+    <div class="info-line">
+      <span id="resultCount">Cargando...</span>
+      <span class="hint">Haz clic en una app para más detalles</span>
+    </div>
+  </div>
+
+  <div class="tools-container" id="toolsContainer"></div>
+
+  <div class="no-results" id="noResults">
+    <div class="no-results-emoji">🔍</div>
+    <div>No encontramos esa herramienta en tu arsenal</div>
+    <div style="font-size:11px; opacity:0.7; margin-top:4px;">Prueba con otro nombre o categoría</div>
+  </div>
+</div>
+
+<!-- Modal para agregar app -->
+<div id="addModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>➕ Agregar Nueva App</h2>
+      <button class="close-modal" onclick="closeAddModal()">&times;</button>
+    </div>
+    <form onsubmit="addNewApp(event)">
+      <div class="form-group">
+        <label>Emoji o Ícono *</label>
+        <input type="text" id="appEmoji" placeholder="ej: 🎯 (solo un emoji)" maxlength="2" required>
+      </div>
+      <div class="form-group">
+        <label>Nombre de la App *</label>
+        <input type="text" id="appName" placeholder="ej: Notion" required>
+      </div>
+      <div class="form-group">
+        <label>Categoría *</label>
+        <select id="appCategory" required>
+          <option value="">-- Selecciona una categoría --</option>
+          <option value="Sistema">🚀 Sistema</option>
+          <option value="Aprender">🎓 Aprender</option>
+          <option value="Vida">🌱 Vida</option>
+          <option value="Control">💰 Control</option>
+          <option value="Crecimiento">🌍 Crecimiento</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Descripción corta *</label>
+        <input type="text" id="appSubcategory" placeholder="ej: Productividad Todo en Uno" required>
+      </div>
+      <div class="form-group">
+        <label>Link/URL *</label>
+        <input type="url" id="appLink" placeholder="https://ejemplo.com" required>
+      </div>
+      <div class="form-group">
+        <label>¿Para qué sirve?</label>
+        <textarea id="appDescription" placeholder="Describe brevemente qué hace esta app..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>¿Cómo usarla? (pasos, separados por líneas nuevas)</label>
+        <textarea id="appSteps" placeholder="Paso 1&#10;Paso 2&#10;Paso 3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Tips o consejos</label>
+        <textarea id="appTips" placeholder="Comparte tips útiles para sacarle el máximo provecho..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Etiqueta/Badge (opcional)</label>
+        <select id="appBadge">
+          <option value="">-- Sin etiqueta --</option>
+          <option value="free">100% GRATIS</option>
+          <option value="premium">FREEMIUM</option>
+          <option value="hot">TOP</option>
+          <option value="new">NUEVA</option>
+        </select>
+      </div>
+      <div class="form-buttons">
+        <button type="submit" class="btn-submit">✅ Agregar App</button>
+        <button type="button" class="btn-cancel" onclick="closeAddModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const categories = {
+  'Sistema': { color: '--c-system', colorLight: '--c-system-light' },
+  'Aprender': { color: '--c-learn', colorLight: '--c-learn-light' },
+  'Vida': { color: '--c-life', colorLight: '--c-life-light' },
+  'Control': { color: '--c-control', colorLight: '--c-control-light' },
+  'Crecimiento': { color: '--c-growth', colorLight: '--c-growth-light' }
+};
+
+let editMode = false;
+let tools = [];
+
+function loadTools() {
+  const saved = localStorage.getItem('arsenal-apps-v2');
+  if (saved) {
+    tools = JSON.parse(saved);
+  } else {
+    tools = getDefaultTools();
+    saveTools();
+  }
+  renderTools();
+}
+
+function getDefaultTools() {
+  return [
+    // ═══════════════════ SISTEMA ═══════════════════
+    {
+      id: 101,
+      emoji: '⚡',
+      name: 'Todoist',
+      category: 'Sistema',
+      subcategory: 'Acción / Tareas',
+      link: 'https://todoist.com/es',
+      description: 'Gestionar TODAS tus tareas con prioridades, fechas, proyectos y etiquetas. Es el estándar mundial de listas de tareas personales.',
+      steps: ['Crea proyectos (Estudio, Trabajo, Personal)', 'Agrega tarea + fecha límite + prioridad (p1-p4)', 'Usa filtros: "Hoy", "Próximos 7 días"', 'Integra con Calendar y Clockify para trackear tiempo'],
+      tips: 'Filtros inteligentes (@trabajo & p1), subtareas para complejas, automatiza con Zapier. Versión gratis muy completa para uso personal.',
+      badge: 'premium'
+    },
+    {
+      id: 102,
+      emoji: '⚡',
+      name: 'TickTick',
+      category: 'Sistema',
+      subcategory: 'Acción + Hábitos',
+      link: 'https://ticktick.com/',
+      description: 'Todoist mejorado: tareas + hábitos + calendario + Pomodoro en UNA sola app. Todo integrado sin saltar entre apps.',
+      steps: ['Agrega tareas como en Todoist', 'Crea hábitos (meditación, ejercicio, lectura)', 'Ve calendario con TAREAS + HÁBITOS juntos', 'Activa Pomodoro integrado para focus'],
+      tips: 'Hábitos con racha visible, timeline visual, mejor UI que Todoist. Todo-en-uno real para no pagar múltiples apps.',
+      badge: 'premium'
+    },
+    {
+      id: 103,
+      emoji: '⏳',
+      name: 'Clockify',
+      category: 'Sistema',
+      subcategory: 'Rastreo de Tiempo',
+      link: 'https://clockify.me',
+      description: 'Saber EXACTAMENTE cuánto tiempo gastas en cada tarea o proyecto. Gratis para siempre con funciones ilimitadas.',
+      steps: ['Crea proyectos (Estudio, Trabajo, Gym)', 'Presiona START cuando empiezas una tarea', 'Presiona STOP cuando terminas', 'Revisa reportes: horas por proyecto/semana'],
+      tips: 'Integra con Todoist, reportes semanales, identifica dónde "desaparece" tu tiempo. Descarga el plugin del navegador.',
+      badge: 'free'
+    },
+    {
+      id: 104,
+      emoji: '🎯',
+      name: 'Habitica',
+      category: 'Sistema',
+      subcategory: 'Gamificación',
+      link: 'https://habitica.com',
+      description: 'Convertir tu vida en un RPG. Completar tareas = tu personaje sube de nivel. Fallar = pierdes salud. Muy adictivo para procrastinadores.',
+      steps: ['Creas tu personaje (avatar)', 'Agrega hábitos diarios a completar', 'Agrega tareas puntuales y to-do\'s', 'Marca como DONE = subes nivel + oro'],
+      tips: 'Únete a grupos para retos, compra equipamiento con oro ganado. Ideal si necesitas motivación extra.',
+      badge: 'free'
+    },
+    {
+      id: 105,
+      emoji: '🌲',
+      name: 'Forest',
+      category: 'Sistema',
+      subcategory: 'Disciplina Suave',
+      link: 'https://www.forestapp.cc',
+      description: 'Bloquea apps del móvil mientras trabajas. Si aguantas sin tocar el teléfono, crece un árbol. Si fallas, el árbol muere. Motivación ecológica real.',
+      steps: ['Instalas app en tu móvil', 'Presionas PLANTAR (25-120 min)', 'No toques apps del móvil o árbol muere', 'Acumula árboles y construye tu bosque virtual'],
+      tips: 'Dinero real va a reforestación, modo cooperativo con amigos, timer flexible. Efectivo para estudiantes.',
+      badge: 'premium'
+    },
+    {
+      id: 106,
+      emoji: '🔥',
+      name: 'Focus To-Do',
+      category: 'Sistema',
+      subcategory: 'Pomodoro + Tareas',
+      link: 'https://www.focustodo.cn/',
+      description: 'Combina timer Pomodoro con lista de tareas. ANTES de iniciar el timer debes elegir una tarea = fuerzas el compromiso.',
+      steps: ['Agrega tus tareas o proyectos', 'Selecciona UNA tarea específica', 'Inicia timer Pomodoro (25 min personalizables)', 'Acumula estadísticas por tarea/proyecto'],
+      tips: 'Timer-task coupling: no puedes hacer Pomodoro sin elegir tarea primero. Sincroniza entre dispositivos. Excelente para deep work.',
+      badge: 'premium'
+    },
+    {
+      id: 107,
+      emoji: '📋',
+      name: 'Notion',
+      category: 'Sistema',
+      subcategory: 'Productividad Todo en Uno',
+      link: 'https://www.notion.so',
+      description: 'Tu base de datos universal: notas, tareas, wiki, base de datos relacional, calendario y docs en un solo lugar. Gratis para uso personal ilimitado.',
+      steps: ['Regístrate gratis en notion.so', 'Crea páginas: Carrera, Tareas, Notas, Libros', 'Usa databases para trackear aplicaciones, hábitos, finanzas', 'Relaciona tablas entre sí (relaciones y rollups)'],
+      tips: 'Plantillas de comunidad gratis, bases de datos con múltiples vistas (tabla, kanban, calendario), sincroniza en todos tus dispositivos.',
+      badge: 'premium'
+    },
+    {
+      id: 108,
+      emoji: '🕸️',
+      name: 'Obsidian',
+      category: 'Sistema',
+      subcategory: 'Segundo Cerebro',
+      link: 'https://obsidian.md',
+      description: 'Crea tu "segundo cerebro digital". Notas locales, enlazadas visualmente en un grafo de conocimiento. Tus datos son tuyos siempre, almacenamiento local.',
+      steps: ['Descarga Obsidian (Windows/Mac/Linux/Android)', 'Crea notas con [[links internos]] entre ideas', 'Visualiza el grafo de conexiones entre tus ideas', 'Usa plugins de comunidad para extenderlo todo'],
+      tips: 'Markdown puro, 100% offline, sync opcional pago pero local gratis para siempre. Ideal para investigadores, escritores y estudiantes.',
+      badge: 'free'
+    },
+
+    // ═══════════════════ APRENDER ═══════════════════
+    {
+      id: 201,
+      emoji: '🤖',
+      name: 'Kimi',
+      category: 'Aprender',
+      subcategory: 'IA Conversacional',
+      link: 'https://kimi.com',
+      description: 'IA de Moonshot AI con ventana de contexto enorme (200K+ tokens). Analiza documentos largos, PDFs, imágenes y responde en español fluido. Totalmente gratis en su plan base.',
+      steps: ['Ve a kimi.com o kimi.moonshot.cn', 'Sube PDFs, imágenes o pega texto largo', 'Pregunta análisis profundo, resúmenes o comparativas', 'Usa "Kimi+" para agentes especializados'],
+      tips: 'Ideal para analizar papers enteros en un solo prompt. Más barata (y gratis) que la competencia. Respuestas estructuradas y directas.',
+      badge: 'free'
+    },
+    {
+      id: 202,
+      emoji: '📓',
+      name: 'NotebookLM',
+      category: 'Aprender',
+      subcategory: 'IA Estudio',
+      link: 'https://notebooklm.google.com',
+      description: 'Subes PDFs, docs, apuntes → IA los analiza y genera resúmenes, podcasts de audio, guías de estudio y Q&A automático. 100% Google, gratis.',
+      steps: ['Ve a notebooklm.google.com', 'Sube PDFs, documentos o enlaces', 'Genera "Audio Overview" (podcast con 2 voces)', 'Pregunta cualquier cosa sobre tus documentos'],
+      tips: 'Audio Overview es mágico para estudiar caminando, Study Guide automático, citas basadas EXACTAMENTE en tus fuentes.',
+      badge: 'free'
+    },
+    {
+      id: 203,
+      emoji: '🧠',
+      name: 'Claude',
+      category: 'Aprender',
+      subcategory: 'IA Análisis Profundo',
+      link: 'https://claude.ai',
+      description: 'IA de Anthropic para análisis PROFUNDO de textos, escritura académica, ensayos, y PDFs de hasta 200+ páginas. Razonamiento superior.',
+      steps: ['Ve a claude.ai (o descarga app)', 'Escribe pregunta compleja o sube PDF', 'Claude analiza TODO el contexto', 'Continúa conversación larga con memoria'],
+      tips: 'Mejor que ChatGPT para escritura larga y coherente, análisis de PDFs masivos, código limpio. Usa Claude 3.5 Sonnet gratis.',
+      badge: 'premium'
+    },
+    {
+      id: 204,
+      emoji: '🔍',
+      name: 'Perplexity',
+      category: 'Aprender',
+      subcategory: 'Búsqueda IA',
+      link: 'https://perplexity.ai/',
+      description: 'Google pero con IA. Busca en internet en tiempo real y sintetiza respuestas con FUENTES verificables. Ideal para research académico.',
+      steps: ['Ve a perplexity.ai', 'Escribe pregunta (incluso temas actuales)', 'Perplexity busca web + sintetiza respuesta', 'Verifica fuentes citadas al final'],
+      tips: 'Academic mode para papers, datos SIEMPRE actualizados. Mejor para investigar que ChatGPT porque cita fuentes.',
+      badge: 'premium'
+    },
+    {
+      id: 205,
+      emoji: '📊',
+      name: 'Gamma',
+      category: 'Aprender',
+      subcategory: 'Presentaciones IA',
+      link: 'https://gamma.app',
+      description: 'Convierte un prompt o documento en presentaciones profesionales al instante. No diseñes slides manualmente nunca más.',
+      steps: ['Ve a gamma.app', 'Escribe tema o sube outline/documento', 'Elige estilo (Presentation, Document, Webpage)', 'Edita con IA: "más corto", "gráfico", "cambia tono"'],
+      tips: 'Exporta a PPTX, PDF o Google Slides. Cards responsive en vez de slides rígidas. Analytics de quién vio qué.',
+      badge: 'premium'
+    },
+    {
+      id: 206,
+      emoji: '🎴',
+      name: 'Anki',
+      category: 'Aprender',
+      subcategory: 'Memorización',
+      link: 'https://apps.ankiweb.net',
+      description: 'Flashcards con REPETICIÓN ESPACIADA científica. Te pregunta JUSTO cuando estás a punto de olvidar. Retención 10x superior.',
+      steps: ['Descarga Anki (PC/Android gratis)', 'Crea deck (Vocabulario, Fórmulas, Anatomía)', 'Agrega tarjetas (frente/reverso, con imágenes/audio)', 'Estudia 15-20 min/día, Anki decide qué repasar'],
+      tips: 'Spaced repetition automática, miles de decks compartidos gratis, add-ons ilimitados. Esencial para medicina, idiomas, leyes.',
+      badge: 'free'
+    },
+    {
+      id: 207,
+      emoji: '📑',
+      name: 'Zotero',
+      category: 'Aprender',
+      subcategory: 'Referencias Académicas',
+      link: 'https://www.zotero.org/',
+      description: 'Gestor de referencias académico: guarda papers, genera citas automáticas en APA/MLA/IEEE y crea bibliografías con un clic. Imprescindible para tesis y papers.',
+      steps: ['Descarga Zotero + plugin del navegador', 'Guarda papers con un clic desde Google Scholar', 'Organiza en colecciones por tema o proyecto', 'Inserta citas en Word/Google Docs automáticamente'],
+      tips: '100% open source y gratuito. Plugin de navegador detecta metadatos automáticamente. Sincroniza entre dispositivos (300MB gratis).',
+      badge: 'free'
+    },
+    {
+      id: 208,
+      emoji: '🎓',
+      name: 'Coursera',
+      category: 'Aprender',
+      subcategory: 'Cursos Universidad',
+      link: 'https://coursera.org/',
+      description: 'Cursos reales de universidades TOP (Stanford, Yale, Google, Meta). Audita GRATIS o paga por certificado verificable para LinkedIn.',
+      steps: ['Ve a coursera.org', 'Busca curso por tema o universidad', 'Selecciona "Audit" (gratis) o "Enroll" (pago)', 'Estudia a tu ritmo con videos + quizzes + proyectos'],
+      tips: 'Especializaciones completas, Google Career Certificates, subtítulos en español. Muy reconocido en LinkedIn.',
+      badge: 'premium'
+    },
+    {
+      id: 209,
+      emoji: '✍️',
+      name: 'Grammarly',
+      category: 'Aprender',
+      subcategory: 'Corrección de Escritura',
+      link: 'https://www.grammarly.com',
+      description: 'Corrige gramática, ortografía, puntuación y estilo en tiempo real. Mejora tus textos académicos, emails y ensayos al instante. Extensión de navegador gratuita.',
+      steps: ['Instala extensión de Grammarly (Chrome, Firefox, Edge)', 'Escribe en cualquier campo de texto (email, docs, etc.)', 'Grammarly subraya errores y sugiere correcciones', 'Revisa el score de claridad y tono al final'],
+      tips: 'La versión gratis corrige errores básicos esenciales. Para escritura académica usa el detector de plagio (premium). Integra con Google Docs y Word.',
+      badge: 'premium'
+    },
+    {
+      id: 210,
+      emoji: '🌐',
+      name: 'DeepL',
+      category: 'Aprender',
+      subcategory: 'Traducción IA',
+      link: 'https://www.deepl.com',
+      description: 'El traductor más preciso del mundo usando IA neuronal. Supera a Google Translate en contexto y naturalidad, especialmente para textos largos.',
+      steps: ['Ve a deepl.com o descarga la app', 'Pega texto o sube documento (Word/PDF)', 'Elige idioma origen y destino', 'Descarga traducción conservando formato original'],
+      tips: 'Traducción de documentos completos gratis (con límite mensual). Glosario personalizado para términos técnicos. Más natural que Google Translate.',
+      badge: 'premium'
+    },
+
+    // ═══════════════════ VIDA ═══════════════════
+    {
+      id: 301,
+      emoji: '🏃',
+      name: 'Nike Training Club',
+      category: 'Vida',
+      subcategory: 'Rutinas y Atletismo',
+      link: 'https://www.nike.com/ntc-app',
+      description: 'Entrenamientos guiados por video de Nike, sin equipo o con mínimo. Planes de fuerza, cardio, yoga y movilidad. Mucho contenido gratuito.',
+      steps: ['Descarga Nike Training Club (iOS/Android)', 'Selecciona tu nivel y objetivo (fuerza, resistencia, yoga)', 'Explora biblioteca de workouts (5-60 min)', 'Sigue planes de entrenamiento de varias semanas'],
+      tips: 'Muchos workouts gratis de atletas reales, sin necesidad de equipo caro. Integra con Apple Health/Google Fit.',
+      badge: 'premium'
+    },
+    {
+      id: 302,
+      emoji: '🏋️',
+      name: 'Lyfta',
+      category: 'Vida',
+      subcategory: 'Ejercicio en Casa',
+      link: 'https://www.lyfta.app',
+      description: 'Rutinas de ejercicio guiadas por video en casa. Sin equipo o con equipo mínimo. Planes de 4-8 semanas con objetivos claros.',
+      steps: ['Descarga app Lyfta', 'Selecciona objetivo (perder peso, tonificar, etc.)', 'Elige plan de duración (4-8 semanas)', 'Sigue videos diarios con instructores'],
+      tips: 'Planes progresivos, sin equipo necesario, comunidad motivadora. Ideal si no quieres pensar qué ejercicio hacer.',
+      badge: 'premium'
+    },
+    {
+      id: 303,
+      emoji: '💪',
+      name: 'Fitia',
+      category: 'Vida',
+      subcategory: 'Fitness con IA',
+      link: 'https://www.fitia.app',
+      description: 'Plan de fitness 100% personalizado con IA que se adapta automáticamente a tu progreso, nivel y objetivos. Nutrición integrada.',
+      steps: ['Descarga app Fitia', 'Responde preguntas de la IA (nivel, objetivo, limitaciones)', 'IA genera plan de entrenamiento único', 'Sigue rutinas diarias, la IA ajusta cada semana'],
+      tips: 'IA adapta dificultad en tiempo real, nutrición integrada, coach virtual. Todo personalizado sin pensar.',
+      badge: 'premium'
+    },
+    {
+      id: 304,
+      emoji: '🧘',
+      name: 'Medito',
+      category: 'Vida',
+      subcategory: 'Meditación',
+      link: 'https://meditofoundation.org',
+      description: 'Meditación y mindfulness para estrés, ansiedad, enfoque y sueño. COMPLETAMENTE GRATIS, sin premium oculto ni anuncios invasivos.',
+      steps: ['Descarga app Medito', 'Explora biblioteca (5-30 min)', 'Filtra por tema: sueño, estrés, focus, gratitud', 'Practica cada mañana o antes de dormir'],
+      tips: 'Body scan, breathing exercises, sleep stories, sin anuncios, 100% gratuito y open-source. La alternativa ética a Headspace.',
+      badge: 'free'
+    },
+
+    // ═══════════════════ CONTROL ═══════════════════
+    {
+      id: 401,
+      emoji: '💸',
+      name: 'Money Manager',
+      category: 'Control',
+      subcategory: 'Finanzas Personales',
+      link: 'https://www.moneymanagerex.org',
+      description: 'Control TOTAL de tus finanzas: ingresos, gastos, presupuestos, deudas, activos y gráficas visuales. Más de 20M de descargas.',
+      steps: ['Descarga Money Manager (Realbyte)', 'Crea tus categorías de gasto/ingreso personalizadas', 'Registra cada transacción (con foto de recibo si quieres)', 'Revisa gráficas semanales/mensuales y ajusta presupuestos'],
+      tips: 'Exporta a Excel, backup automático a Google Drive, calculadora integrada, gestión de tarjetas de crédito con fechas de corte.',
+      badge: 'premium'
+    },
+    {
+      id: 402,
+      emoji: '🔒',
+      name: 'Bitwarden',
+      category: 'Control',
+      subcategory: 'Seguridad Digital',
+      link: 'https://bitwarden.com/',
+      description: 'Gestor de contraseñas open-source y seguro. Guarda contraseñas, tarjetas y notas seguras. Sincroniza gratis entre todos tus dispositivos.',
+      steps: ['Regístrate gratis en bitwarden.com', 'Instala extensión de navegador y app móvil', 'Guarda contraseñas (autocompletado en login)', 'Genera contraseñas seguras automáticamente'],
+      tips: 'Open source auditado, cifrado de extremo a extremo, 2FA integrado. Nunca más repitas contraseñas ni uses "123456".',
+      badge: 'free'
+    },
+    {
+      id: 403,
+      emoji: '📅',
+      name: 'Google Calendar',
+      category: 'Control',
+      subcategory: 'Calendario',
+      link: 'https://calendar.google.com',
+      description: 'Tu sistema de tiempo visual. Programa eventos, recordatorios, bloques de focus y comparte calendarios con equipo o familia.',
+      steps: ['Abre calendar.google.com o app', 'Crea calendarios separados (Trabajo, Personal, Estudio)', 'Bloquea horas de focus/deep work en tu semana', 'Activa notificaciones y usa colores por tipo'],
+      tips: 'Integra con Todoist, Calendly, Zoom. "Goals" para crear hábitos automáticos. Time Insights te dice dónde va tu tiempo.',
+      badge: 'free'
+    },
+    {
+      id: 404,
+      emoji: '🎨',
+      name: 'Canva',
+      category: 'Control',
+      subcategory: 'Diseño Gráfico',
+      link: 'https://www.canva.com',
+      description: 'Crea diseños profesionales sin ser diseñador: presentaciones, posters, posts, CVs, infografías y más. Miles de templates gratuitos.',
+      steps: ['Regístrate gratis en canva.com', 'Busca template por tipo (presentación, poster, CV)', 'Edita arrastrando elementos, textos e imágenes', 'Exporta en PNG, PDF, PPTX o comparte link'],
+      tips: 'Magic Write: genera textos con IA. Magic Design: crea diseños automáticos. Background Remover gratuito en la versión pro.',
+      badge: 'premium'
+    },
+    {
+      id: 405,
+      emoji: '📄',
+      name: 'LibreOffice',
+      category: 'Control',
+      subcategory: 'Oficina Gratis',
+      link: 'https://www.libreoffice.org',
+      description: 'Suite ofimática completa y gratuita: Writer (Word), Calc (Excel), Impress (PowerPoint), Draw. Compatible con archivos de Microsoft Office.',
+      steps: ['Descarga libreoffice.org (Win/Mac/Linux)', 'Instala la suite completa (~300MB)', 'Abre documentos .docx, .xlsx, .pptx sin problemas', 'Guarda en formatos libres o compatibles con Office'],
+      tips: '100% open source, sin suscripciones. Fundación Document Foundation la mantiene activa. Incluye base de datos y editor de fórmulas matemáticas.',
+      badge: 'free'
+    },
+
+    // ═══════════════════ CRECIMIENTO ═══════════════════
+    {
+      id: 501,
+      emoji: '📖',
+      name: 'Open Library',
+      category: 'Crecimiento',
+      subcategory: 'Libros Gratis',
+      link: 'https://openlibrary.org/',
+      description: 'Préstamo digital GRATIS de millones de libros. Como una biblioteca pública real pero online, patrocinada por Internet Archive.',
+      steps: ['Ve a openlibrary.org', 'Busca libro por título, autor o ISBN', 'Presiona "Borrow" (tomar prestado gratis)', 'Lee online o descarga por 14 días, luego devuelve'],
+      tips: '100% legal y gratuito, a veces hay lista de espera (como biblioteca real), dispone de clásicos y novedades. Crea listas de lectura.',
+      badge: 'free'
+    },
+    {
+      id: 502,
+      emoji: '🏛️',
+      name: 'edX',
+      category: 'Crecimiento',
+      subcategory: 'Universidades TOP',
+      link: 'https://www.edx.org/',
+      description: 'Cursos de universidades élite: Harvard, MIT, Berkeley, Oxford. Auditación gratuita y MicroMasters reconocidos por empresas.',
+      steps: ['Regístrate en edx.org', 'Busca por universidad, tema o nivel', 'Elige "Audit" para acceso gratuito al contenido', 'O paga por certificado verificado o MicroMasters'],
+      tips: 'MicroMasters valen créditos reales en algunas universidades. Excelente para ciencias de datos, CS, y negocios.',
+      badge: 'premium'
+    },
+    {
+      id: 503,
+      emoji: '📚',
+      name: 'Khan Academy',
+      category: 'Crecimiento',
+      subcategory: 'General + Práctica',
+      link: 'https://www.khanacademy.org/',
+      description: 'Cursos completos y gratuitos desde primaria hasta nivel universitario: matemáticas, ciencias, historia, economía, programación.',
+      steps: ['Ve a khanacademy.org', 'Elige materia y tu nivel actual', 'Ve videos cortos (5-15 min) + lecturas', 'Practica con ejercicios interactivos + mastery system'],
+      tips: 'Sistema de maestría: domina cada tema antes de avanzar. Perfecto para reforzar bases débiles antes de un examen duro.',
+      badge: 'free'
+    },
+    {
+      id: 504,
+      emoji: '🎓',
+      name: 'MIT OCW',
+      category: 'Crecimiento',
+      subcategory: 'Universidad Élite',
+      link: 'https://ocw.mit.edu/',
+      description: 'OpenCourseWare del MIT: acceso libre a materiales de cursos reales del MIT. Syllabus, lecturas, tareas y exámenes de una de las mejores universidades del mundo.',
+      steps: ['Ve a ocw.mit.edu', 'Explora por departamento (CS, Matemáticas, Física, etc.)', 'Descarga syllabus, notas de clase y assignments', 'Estudia a tu ritmo con material universitario real'],
+      tips: '100% gratuito, sin registro obligatorio. Incluye video lectures de MIT. Ideal para autodidactas en ciencias e ingeniería.',
+      badge: 'free'
+    },
+    {
+      id: 505,
+      emoji: '📝',
+      name: 'Quizlet',
+      category: 'Crecimiento',
+      subcategory: 'Práctica y Tests',
+      link: 'https://quizlet.com/',
+      description: 'Crea flashcards y estudia con modos de juego, tests escritos, matching y quizzes. Ideal para memorizar vocabulario, fechas históricas y conceptos.',
+      steps: ['Regístrate en quizlet.com', 'Crea sets de flashcards o busca sets existentes', 'Practica con Learn, Flashcards, Write, Test y Match', 'Modo "Live" para competir con amigos en clase'],
+      tips: 'Miles de sets compartidos por materia. Modo "Learn" usa IA para enfocarte en lo que olvidas. Perfecto para repaso rápido antes de exámenes.',
+      badge: 'premium'
+    },
+    {
+      id: 506,
+      emoji: '🇬🇧',
+      name: 'BBC Learning English',
+      category: 'Crecimiento',
+      subcategory: 'Inglés Gratis',
+      link: 'https://www.bbc.co.uk/learningenglish',
+      description: 'Aprender inglés de forma estructurada y gratuita con material de la BBC: grammar, vocabulario, pronunciación y noticias simplificadas.',
+      steps: ['Ve a bbc.co.uk/learningenglish', 'Toma el test de nivel (beginner a advanced)', 'Explora secciones: 6 Minute English, Grammar, Pronunciation', 'Practica 10-15 min diarios con videos + quizzes'],
+      tips: '6 Minute English es legendario para listening, "The Sounds of English" para pronunciación perfecta. Todo con transcript.',
+      badge: 'free'
+    },
+    {
+      id: 507,
+      emoji: '🦉',
+      name: 'Duolingo',
+      category: 'Crecimiento',
+      subcategory: 'Idiomas Gamificado',
+      link: 'https://www.duolingo.com/',
+      description: 'Aprender idiomas de forma divertida y adictiva. Lecciones cortas diarias (5-10 min), gamificación con rachas y competencias.',
+      steps: ['Descarga Duolingo (app o web)', 'Elige idioma objetivo y tu nivel base', 'Completa 1-2 lecciones diarias (5-10 min)', 'Mantén racha diaria y compite en ligas'],
+      tips: 'Muy adictivo por gamificación. Combina con Anki para vocabulario serio. Super Duolingo desbloquea práctica ilimitada sin anuncios.',
+      badge: 'premium'
+    },
+    {
+      id: 508,
+      emoji: '🎥',
+      name: 'YouTube',
+      category: 'Crecimiento',
+      subcategory: 'Universidad Visual',
+      link: 'https://www.youtube.com/',
+      description: 'La mayor universidad gratuita del mundo. Cualquier tema que quieras aprender, alguien lo explica en video. De todo y para todos.',
+      steps: ['Busca con intención: "curso completo [tema]"', 'Filtra por duración (>20 min) para evitar shorts vacíos', 'Crea playlists de estudio organizadas por tema', 'Usa extensiones de focus para evitar recomendaciones'],
+      tips: '1.5x velocidad para no perder tiempo, usa subtítulos en inglés para aprender idioma. Canales como CrashCourse, 3Blue1Brown, freeCodeCamp son oro.',
+      badge: 'free'
+    },
+    {
+      id: 509,
+      emoji: '🔬',
+      name: 'Google Scholar',
+      category: 'Crecimiento',
+      subcategory: 'Búsqueda Académica',
+      link: 'https://scholar.google.com',
+      description: 'Buscador académico de Google: acceso a papers, tesis, libros, preprints y artículos científicos de todo el mundo. Gratuito e indispensable para investigación.',
+      steps: ['Ve a scholar.google.com', 'Busca por tema, autor o paper específico', 'Filtra por año, tipo de documento o campo', 'Guarda papers en tu biblioteca personal'],
+      tips: 'Crea alertas para temas específicos y recibe emails con nuevos papers. Muestra citas y papers relacionados. Integra con Zotero vía el botón de importación.',
+      badge: 'free'
+    }
+  ];
+}
+
+function saveTools() {
+  localStorage.setItem('arsenal-apps-v2', JSON.stringify(tools));
+}
+
+function renderTools() {
+  const container = document.getElementById('toolsContainer');
+  container.innerHTML = '';
+
+  const grouped = {};
+  Object.keys(categories).forEach(cat => {
+    grouped[cat] = tools.filter(t => t.category === cat);
+  });
+
+  Object.keys(categories).forEach(cat => {
+    if (grouped[cat].length > 0) {
+      const header = document.createElement('div');
+      header.className = 'section-header';
+      header.innerHTML = `<div class="section-dot dot-${getCatClass(cat)}"></div>${getCatEmoji(cat)} ${cat}`;
+      container.appendChild(header);
+
+      grouped[cat].forEach(tool => {
+        const card = createToolCard(tool);
+        container.appendChild(card);
+      });
+    }
+  });
+
+  updateResultCount();
+}
+
+function getCatClass(cat) {
+  const map = { 'Sistema': 'system', 'Aprender': 'learn', 'Vida': 'life', 'Control': 'control', 'Crecimiento': 'growth' };
+  return map[cat];
+}
+
+function getCatEmoji(cat) {
+  const map = { 'Sistema': '🚀', 'Aprender': '🎓', 'Vida': '🌱', 'Control': '💰', 'Crecimiento': '🌍' };
+  return map[cat] || '';
+}
+
+function createToolCard(tool) {
+  const card = document.createElement('div');
+  card.className = 'tool-card';
+  card.setAttribute('data-name', tool.name);
+  card.setAttribute('data-cat', tool.category);
+  card.onclick = () => toggleExpand(card);
+
+  const badgeHtml = tool.badge ? `<span class="badge badge-${tool.badge}">${getBadgeText(tool.badge)}</span>` : '';
+
+  card.innerHTML = `
+    <span class="tool-emoji">${tool.emoji}</span>
+    <div class="tool-title">${tool.name} <span style="font-size:10px">↗</span></div>
+    <div class="tool-category cat-${getCatClass(tool.category)}">${tool.subcategory}</div>
+
+    <div class="tool-details">
+      ${tool.description ? `<div class="detail-section"><div class="detail-title">Sirve para</div><div class="detail-text">${tool.description}</div></div>` : ''}
+
+      ${tool.steps && tool.steps.length > 0 ? `
+        <div class="detail-section">
+          <div class="detail-title">Cómo usar</div>
+          <div class="steps">
+            ${tool.steps.map(step => `<div class="step">${step}</div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${tool.tips ? `<div class="detail-section"><div class="tips"><strong>Tips:</strong> ${tool.tips}</div></div>` : ''}
+
+      <div class="tool-actions">
+        <a class="btn-link btn-primary" href="${tool.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir ${tool.name} →</a>
+        ${editMode ? `<button class="btn-link btn-delete" onclick="deleteApp(${tool.id}, event)">🗑️ Eliminar</button>` : ''}
+      </div>
+
+      ${badgeHtml ? `<div class="badges">${badgeHtml}</div>` : ''}
+    </div>
+  `;
+
+  return card;
+}
+
+function getBadgeText(badge) {
+  const map = { 'free': '100% GRATIS', 'premium': 'FREEMIUM', 'hot': 'TOP', 'new': 'NUEVA' };
+  return map[badge] || badge;
+}
+
+function toggleEditMode() {
+  editMode = !editMode;
+  const btn = document.getElementById('editBtn');
+  if (editMode) {
+    btn.style.background = '#dc2626';
+    btn.textContent = '✏️ Salir edición';
+  } else {
+    btn.style.background = '#8b5cf6';
+    btn.textContent = '✏️ Editar';
+  }
+  renderTools();
+}
+
+function openAddModal() {
+  document.getElementById('addModal').classList.add('show');
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('show');
+  document.querySelector('#addModal form').reset();
+}
+
+function addNewApp(e) {
+  e.preventDefault();
+
+  const emoji = document.getElementById('appEmoji').value.trim();
+  const name = document.getElementById('appName').value.trim();
+  const category = document.getElementById('appCategory').value;
+  const subcategory = document.getElementById('appSubcategory').value.trim();
+  const link = document.getElementById('appLink').value.trim();
+  const description = document.getElementById('appDescription').value.trim();
+  const stepsText = document.getElementById('appSteps').value.trim();
+  const tips = document.getElementById('appTips').value.trim();
+  const badge = document.getElementById('appBadge').value || null;
+
+  const steps = stepsText ? stepsText.split('\n').filter(s => s.trim()) : [];
+
+  if (!emoji || !name || !category || !link) {
+    alert('Por favor completa los campos obligatorios (*)');
+    return;
+  }
+
+  const newApp = {
+    id: Date.now(),
+    emoji,
+    name,
+    category,
+    subcategory,
+    link,
+    description,
+    steps,
+    tips,
+    badge
+  };
+
+  tools.push(newApp);
+  saveTools();
+  renderTools();
+  closeAddModal();
+  alert(`✅ ¡${name} agregado a tu arsenal!`);
+}
+
+function deleteApp(id, event) {
+  event.stopPropagation();
+  if (confirm('¿Estás seguro de que quieres eliminar esta app?')) {
+    tools = tools.filter(t => t.id !== id);
+    saveTools();
+    renderTools();
+  }
+}
+
+function filterTools() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+  const cards = document.querySelectorAll('.tool-card');
+  const headers = document.querySelectorAll('.section-header');
+  let visibleCount = 0;
+
+  cards.forEach(card => {
+    const name = card.getAttribute('data-name').toLowerCase();
+    const cat = card.getAttribute('data-cat').toLowerCase();
+    const text = card.innerText.toLowerCase();
+
+    const match = !searchTerm || name.includes(searchTerm) || cat.includes(searchTerm) || text.includes(searchTerm);
+
+    if (match) {
+      card.classList.remove('hidden');
+      visibleCount++;
+      if (searchTerm) {
+        highlightText(card, searchTerm);
+      } else {
+        removeHighlight(card);
+      }
+    } else {
+      card.classList.add('hidden');
+      card.classList.remove('expanded');
+      removeHighlight(card);
+    }
+  });
+
+  headers.forEach(header => {
+    let next = header.nextElementSibling;
+    let hasVisible = false;
+    while (next && !next.classList.contains('section-header')) {
+      if (!next.classList.contains('hidden') && next.classList.contains('tool-card')) {
+        hasVisible = true;
+      }
+      next = next.nextElementSibling;
+    }
+    header.style.display = (hasVisible || !searchTerm) ? 'flex' : 'none';
+  });
+
+  const countText = visibleCount + (visibleCount === 1 ? ' herramienta' : ' herramientas');
+  document.getElementById('resultCount').textContent = searchTerm ? countText + ' encontradas' : countText;
+
+  const noResults = document.getElementById('noResults');
+  noResults.classList.toggle('show', visibleCount === 0 && searchTerm);
+}
+
+function updateResultCount() {
+  const visibleCount = document.querySelectorAll('.tool-card:not(.hidden)').length;
+  const countText = visibleCount + (visibleCount === 1 ? ' herramienta' : ' herramientas');
+  document.getElementById('resultCount').textContent = countText;
+}
+
+function highlightText(element, term) {
+  if (!term) return;
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null, false);
+  const nodes = [];
+  let node;
+  while (node = walker.nextNode()) {
+    if (node.parentElement && !node.parentElement.classList.contains('highlight') && node.textContent.toLowerCase().includes(term)) {
+      nodes.push(node);
+    }
+  }
+  nodes.forEach(node => {
+    const span = document.createElement('span');
+    const regex = new RegExp('(' + escapeRegex(term) + ')', 'gi');
+    span.innerHTML = node.textContent.replace(regex, '<span class="highlight">$1</span>');
+    if (node.parentElement) {
+      node.parentElement.replaceChild(span, node);
+    }
+  });
+}
+
+function removeHighlight(element) {
+  const highlights = element.querySelectorAll('.highlight');
+  highlights.forEach(h => {
+    const parent = h.parentNode;
+    if (parent) {
+      parent.replaceChild(document.createTextNode(h.textContent), h);
+      parent.normalize();
+    }
+  });
+}
+
+function escapeRegex(string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function toggleExpand(card) {
+  const allCards = document.querySelectorAll('.tool-card');
+  const isExpanded = card.classList.contains('expanded');
+
+  allCards.forEach(c => {
+    c.classList.remove('expanded');
+    c.style.zIndex = '';
+  });
+
+  if (!isExpanded) {
+    card.classList.add('expanded');
+    card.style.zIndex = '10';
+    setTimeout(() => {
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 300);
+  }
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  filterTools();
+  document.querySelectorAll('.tool-card').forEach(c => {
+    c.classList.remove('expanded');
+    c.style.zIndex = '';
+  });
+}
+
+window.onclick = function(event) {
+  const modal = document.getElementById('addModal');
+  if (event.target == modal) {
+    closeAddModal();
+  }
+}
+
+loadTools();
+</script>
+
+</body>
+</html>
